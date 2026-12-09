@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Emissão de Certificado · Soluti",
+  "short_name": "Emissão",
+  "version": "0.1.0",
+  "description": "Passo a passo guiado: digite o código de solicitação, veja qual é o seu certificado, a situação da solicitação e o link para a emissão.",
+  "action": {
+    "default_title": "Abrir a emissão de certificado"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["tabs", "scripting"],
+  "host_permissions": [
+    "https://*.acsoluti.com.br/*",
+    "https://emitir-api.emissaoonline.com.br/*"
+  ]
+}

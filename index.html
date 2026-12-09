@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emissão de certificado · Soluti</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<header class="topo">
+  <img class="logo" src="img/logo-soluti.png" alt="Soluti" width="119" height="37">
+  <h1 class="topo-titulo">Emissão de certificado</h1>
+  <span></span>
+</header>
+
+<main>
+  <!-- passo a passo guiado: uma "janela" com a etapa, um balão que explica e a barra de progresso -->
+  <div class="moldura">
+    <div class="moldura-barra" aria-hidden="true"><i></i><i></i><i></i></div>
+
+    <div class="palco">
+      <!-- 1: código de solicitação -->
+      <section class="passo" id="passo1" aria-labelledby="balao1">
+        <form class="cena alvo" id="formCodigo" novalidate>
+          <h2>Código de solicitação</h2>
+          <p class="mut">Você recebeu esse código por e-mail depois da validação.</p>
+          <div class="linha">
+            <input id="codigo" autocomplete="off" spellcheck="false" placeholder="Ex.: 11DE260113739200" maxlength="40" aria-label="Código de solicitação" required>
+            <button type="submit" class="btn" id="btnBuscar">Buscar</button>
+          </div>
+          <p class="erro" id="erro" role="alert" hidden></p>
+        </form>
+        <div class="balao" id="balao1">
+          <p>Para começar, digite o <b>código de solicitação</b> e clique em <b>Buscar</b>.</p>
+        </div>
+      </section>
+
+      <!-- 2: situação e link de emissão -->
+      <section class="passo" id="passo2" aria-labelledby="balao2" hidden>
+        <div class="cena" id="cenaEmissao"></div>
+        <div class="balao" id="balao2">
+          <p id="textoEmissao"></p>
+          <div class="balao-botoes">
+            <button type="button" class="btn-balao sec" data-ir="1">Voltar</button>
+            <button type="button" class="btn-balao" id="recomecar">Outro código</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="progresso" aria-hidden="true"><span></span><span></span></div>
+  </div>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

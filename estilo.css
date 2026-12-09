@@ -1,0 +1,149 @@
+/* Identidade visual da Soluti (a mesma da Central de Ajuda), no formato de passo a passo guiado:
+   uma "janela" com a etapa, um balão que explica e uma barra de progresso embaixo. */
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
+:root{--bg:#F9F9F9;--card:#fff;--tx:#2F3242;--mut:#595B69;--borda:#E1E3EA;--pri:#135650;--pri-esc:#0d3f3b;--pri-claro:#e6f4ee;--verde:#14A855;--verde-vivo:#19D16A;--erro:#c62828;--aviso:#9a5b00;--aviso-bg:#fff4dc;--raio:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 Poppins,system-ui,"Segoe UI",Arial,sans-serif}
+[hidden]{display:none!important}
+.mut{color:var(--mut)}
+:focus-visible{outline:2px solid var(--verde-vivo);outline-offset:2px}
+
+/* topo: logo à esquerda, título no centro */
+.topo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px 28px}
+.logo{height:30px;width:auto}
+.topo-titulo{margin:0;font-size:15px;font-weight:600;color:var(--tx)}
+
+main{max-width:1100px;margin:0 auto;padding:20px 24px 48px}
+
+/* janela */
+.moldura{border-radius:var(--raio);overflow:hidden;box-shadow:0 20px 50px #2f324233;background:#5f6b75}
+.moldura-barra{background:#2b2d33;height:30px;display:flex;align-items:center;gap:7px;padding:0 14px}
+.moldura-barra i{width:10px;height:10px;border-radius:50%;background:#ff5f57}
+.moldura-barra i:nth-child(2){background:#febc2e}
+.moldura-barra i:nth-child(3){background:#28c840}
+.palco{min-height:440px;display:grid;place-items:center;padding:48px 32px;background:linear-gradient(160deg,#6b7782,#4f5a63)}
+
+/* etapa: a cena (o que o cliente usa) + o balão ao lado, com a seta apontando para ela */
+.passo{display:flex;align-items:center;gap:28px;width:100%;max-width:880px;animation:entrar .25s ease-out}
+@keyframes entrar{from{opacity:0;transform:translateY(8px)}}
+.cena{flex:1;min-width:0;background:var(--card);border-radius:var(--raio);padding:26px 28px;box-shadow:0 10px 30px #0003}
+.cena h2{margin:0 0 4px;font-size:21px;color:var(--pri)}
+.cena p{margin:0 0 14px}
+
+/* destaque pulsando no lugar onde o cliente deve agir */
+.alvo{position:relative;animation:pulso 1.8s ease-out infinite}
+@keyframes pulso{0%{box-shadow:0 0 0 0 #19d16a99,0 10px 30px #0003}70%{box-shadow:0 0 0 14px #19d16a00,0 10px 30px #0003}100%{box-shadow:0 0 0 0 #19d16a00,0 10px 30px #0003}}
+
+.balao{position:relative;flex:0 0 280px;background:var(--pri);color:#fff;border-radius:10px;padding:18px 20px;box-shadow:0 12px 30px #0004}
+.balao::before{content:"";position:absolute;left:-9px;top:50%;width:18px;height:18px;background:var(--pri);transform:translateY(-50%) rotate(45deg);border-radius:3px}
+.balao p{margin:0;position:relative;font-size:15px;line-height:1.5}
+.balao-botoes{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;position:relative}
+.btn-balao{border:0;background:#fff;color:var(--pri);font:inherit;font-size:13.5px;font-weight:600;padding:7px 14px;border-radius:6px;cursor:pointer}
+.btn-balao:hover{background:var(--pri-claro)}
+.btn-balao.sec{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px #ffffff80}
+.btn-balao.sec:hover{background:#ffffff1f}
+
+/* formulário do código */
+.linha{display:flex;gap:10px}
+input{flex:1;min-width:0;font:inherit;font-size:16px;letter-spacing:.04em;padding:12px 14px;border:1px solid var(--borda);border-radius:10px;background:var(--bg);color:var(--tx)}
+input:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-claro)}
+.btn{border:0;border-radius:50px;background:var(--verde);color:#fff;font:inherit;font-weight:600;padding:12px 24px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--pri)}
+.btn:disabled{opacity:.6;cursor:progress}
+.erro{color:var(--erro);font-weight:600;margin:12px 0 0!important}
+
+/* certificado identificado */
+.selo{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;padding:4px 10px;border-radius:6px;background:var(--pri-claro);color:var(--pri);margin-bottom:8px}
+.selo-neutro{background:var(--borda);color:var(--mut)}
+dl{margin:12px 0 0;display:grid;gap:6px}
+dl div{display:flex;justify-content:space-between;gap:12px;border-top:1px dashed var(--borda);padding-top:6px}
+dt{color:var(--mut)}
+dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;word-break:break-all;text-align:right}
+
+/* link de emissão */
+.link-emissao{display:block;margin-top:12px;padding:14px 16px;border-radius:10px;background:var(--pri-claro);color:var(--pri);font-weight:600;font-size:14px;word-break:break-all;text-decoration:none}
+.link-emissao:hover{text-decoration:underline}
+.aviso{margin-top:12px!important;background:var(--aviso-bg);color:var(--aviso);border-radius:10px;padding:12px 14px;font-size:14px}
+.aviso code{font-size:13px}
+a.btn{display:inline-block;text-decoration:none}
+.btn-sec{background:#fff;color:var(--pri);box-shadow:inset 0 0 0 1.5px var(--pri)}
+.btn-sec:hover{background:var(--pri-claro);color:var(--pri)}
+.reemissao{margin-top:16px;padding:16px;border:1px solid var(--borda);border-radius:10px}
+.reemissao h3{margin:0 0 4px;font-size:16px;color:var(--pri)}
+.avisos-reemissao{margin:10px 0 14px;padding-left:18px;font-size:14px;line-height:1.5}
+.botoes-reemissao{display:flex;flex-wrap:wrap;gap:8px}
+/* Bird ID emitido: texto | imagem, imagem com a altura que sobra na janela */
+.passo:has(.cena-dupla){max-width:1000px}
+.cena-dupla{display:flex;gap:24px;align-items:center}
+.cena-dupla .col-texto{flex:1;min-width:200px}
+.cena-dupla .gif-passos{flex:0 1 auto;width:auto;max-width:55%;max-height:calc(100vh - 300px);min-height:320px}
+.palco:has(.passo:not([hidden]) .cena-dupla),.palco:has(.passo:not([hidden]) .drivers),.palco:has(.passo:not([hidden]) .slides-a3){padding-top:24px;padding-bottom:24px}
+@media (max-width:760px){.cena-dupla{flex-direction:column}.cena-dupla .gif-passos{max-width:100%;min-height:0}}
+/* A3 emitido: drivers */
+.passo:has(.drivers){max-width:1000px}
+.grupo-aparelho{margin:10px 0 6px!important;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.aparelhos{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.aparelho{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border:1.5px solid var(--borda);border-radius:10px;background:#fff;font:inherit;font-size:12.5px;font-weight:600;color:var(--tx);cursor:pointer}
+.aparelho img{width:100%;height:40px;object-fit:contain}
+.aparelho:hover{border-color:var(--verde)}
+.aparelho.ativo{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri-claro);color:var(--pri)}
+#driverPainel{margin-top:14px;padding-top:12px;border-top:1px solid var(--borda)}
+.sistemas{display:flex;gap:6px;margin-bottom:10px}
+.sistema{display:flex;align-items:center;gap:6px;padding:6px 12px;border:1.5px solid var(--borda);border-radius:50px;background:#fff;font:inherit;font-size:13px;font-weight:600;color:var(--tx);cursor:pointer}
+.sistema img{width:16px;height:16px;object-fit:contain}
+.sistema.ativo{border-color:var(--pri);background:var(--pri);color:#fff}
+.sistema.ativo img{filter:brightness(0) invert(1)}
+.links-driver{margin:0;padding-left:18px;font-size:14px;line-height:1.8}
+.links-driver a{color:var(--pri);font-weight:600}
+@media (max-width:760px){.aparelhos{grid-template-columns:repeat(3,1fr)}}
+.pergunta-driver{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--borda)}
+.pergunta-driver p{margin:0 6px 0 0!important;flex-basis:100%}
+.pergunta-driver .aviso-driver{color:var(--aviso);font-size:14px;line-height:1.35}
+/* depois de confirmar a senha, o título já diz "aprovada": some o aviso verde para caber na tela */
+.cena:has(#linksSenha:not([hidden])) > .aviso-ok{display:none}
+#etapaDriver .drivers h3{margin-top:0}
+#etapaDriver .aparelho img{height:30px}
+#etapaDriver .aparelho{padding:6px}
+#etapaDriver .grupo-aparelho{margin:6px 0 4px!important}
+.pergunta-driver .btn-slide-sec{background:#fff;color:var(--pri);box-shadow:inset 0 0 0 1.5px var(--pri)}
+/* A3 aprovado: passo a passo do emissor */
+.passo:has(.slides-a3){max-width:1000px}
+.slides-a3{margin-top:10px}
+.slides-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.slides-barra>span{display:flex;align-items:center;gap:6px}
+.slides-barra .slides-contador{margin:0 4px 0 0!important}
+a.btn-slide{text-decoration:none}
+.slides-barra .btn-slide-sec{background:#fff;color:var(--pri);box-shadow:inset 0 0 0 1.5px var(--pri)}
+.slides-barra .btn-slide-sec:hover{background:var(--pri-claro)}
+.slides-barra .btn-slide-verde{background:var(--verde)}
+.slides-barra .btn-slide-verde:hover{background:var(--pri)}
+.slides-a3 .gif-passos{width:auto;max-width:100%;max-height:calc(100vh - 550px);min-height:260px;margin:0 auto}
+.slides-a3 .gif-passos[data-pasta="a1"]{max-height:calc(100vh - 485px)} /* A1 não tem o bloco de driver acima: sobra altura */
+.cena:has(dl) .slides-a3 .gif-passos[data-pasta="a1"]{max-height:calc(100vh - 556px)} /* reemissão: a mensagem ocupa duas linhas a mais */
+.cena:has(#linksSenha:not([hidden]) .aviso-reemitir) > dl{display:none} /* a mensagem já diz a máquina */
+.aviso-reemitir{margin:0 0 4px;line-height:1.4}
+.titulo-slides{margin:18px 0 2px;font-size:16px;color:var(--pri)}
+.slides-contador{margin:0 0 8px!important;font-size:13px;font-weight:700;color:var(--verde)}
+.btn-slide{border:0;border-radius:50px;background:var(--pri);color:#fff;font:inherit;font-size:13px;font-weight:600;padding:7px 14px;cursor:pointer}
+.btn-slide:hover{background:var(--verde)}
+.gif-passos{display:block;height:auto;border-radius:10px}
+.modelo{font-size:20px;font-weight:700;color:var(--pri)}
+.aviso-ok{background:#e8f7ee;color:var(--pri)}
+
+/* barra de progresso: um traço por etapa */
+.progresso{display:flex;gap:10px;padding:12px 16px 14px;background:#4f5a63}
+.progresso span{flex:1;height:4px;border-radius:4px;background:#ffffff59;transition:background .25s}
+.progresso span.feito{background:var(--verde-vivo)}
+
+@media (max-width:760px){
+  .topo{grid-template-columns:auto 1fr;gap:12px;padding:12px 16px}
+  .topo-titulo{text-align:right}
+  .topo>span{display:none}
+  main{padding:12px 12px 32px}
+  .palco{padding:24px 14px;min-height:0}
+  .passo{flex-direction:column;align-items:stretch;gap:20px}
+  .balao{flex:none}
+  .balao::before{left:50%;top:-9px;transform:translateX(-50%) rotate(45deg)}
+  .linha{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){.alvo,.passo{animation:none}}
