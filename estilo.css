@@ -55,6 +55,9 @@ input:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-
 /* certificado identificado */
 .selo{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;padding:4px 10px;border-radius:6px;background:var(--pri-claro);color:var(--pri);margin-bottom:8px}
 .selo-neutro{background:var(--borda);color:var(--mut)}
+.selo+.selo{margin-left:6px}
+.selo-validade{background:#fff;color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri-claro)}
+.selo-vencido{background:#fdecea;color:var(--erro)}
 dl{margin:12px 0 0;display:grid;gap:6px}
 dl div{display:flex;justify-content:space-between;gap:12px;border-top:1px dashed var(--borda);padding-top:6px}
 dt{color:var(--mut)}
@@ -78,6 +81,11 @@ a.btn{display:inline-block;text-decoration:none}
 .cena-dupla .col-texto{flex:1;min-width:200px}
 .cena-dupla .gif-passos{flex:0 1 auto;width:auto;max-width:55%;max-height:calc(100vh - 300px);min-height:320px}
 .palco:has(.passo:not([hidden]) .cena-dupla),.palco:has(.passo:not([hidden]) .drivers),.palco:has(.passo:not([hidden]) .slides-a3){padding-top:24px;padding-bottom:24px}
+.reemissao .cena-dupla{margin-top:8px;align-items:flex-start} /* texto logo abaixo do título, não no meio da imagem */
+.link-guia{margin:18px 0 0!important;padding-top:12px;border-top:1px solid var(--borda);font-size:13px}
+.link-guia a{color:var(--pri);font-weight:600;text-decoration:none}
+.link-guia a:hover{text-decoration:underline}
+.reemissao .cena-dupla .gif-passos{max-height:calc(100vh - 400px)} /* Bird ID aprovado: título e aviso ficam acima */
 @media (max-width:760px){.cena-dupla{flex-direction:column}.cena-dupla .gif-passos{max-width:100%;min-height:0}}
 /* A3 emitido: drivers */
 .passo:has(.drivers){max-width:1000px}
@@ -120,6 +128,115 @@ a.btn-slide{text-decoration:none}
 .slides-a3 .gif-passos{width:auto;max-width:100%;max-height:calc(100vh - 550px);min-height:260px;margin:0 auto}
 .slides-a3 .gif-passos[data-pasta="a1"]{max-height:calc(100vh - 485px)} /* A1 não tem o bloco de driver acima: sobra altura */
 .cena:has(dl) .slides-a3 .gif-passos[data-pasta="a1"]{max-height:calc(100vh - 556px)} /* reemissão: a mensagem ocupa duas linhas a mais */
+/* instalação do .pfx: telas do Windows menores (a última é só a caixa de "êxito"): não esticar */
+.slides-a3 .gif-passos[src*="a1-instalar"]{min-height:0}
+.slides-legenda{margin:0 auto 8px!important;max-width:560px;background:var(--pri-claro);color:var(--pri);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;line-height:1.4;text-align:center}
+.slides-legenda-lado{margin:0 0 12px!important;max-width:none;text-align:left} /* Bird ID: na coluna de texto, ao lado da imagem */
+.aviso-a3{margin:8px 0 4px!important;font-size:13px;line-height:1.45;padding:8px 12px}
+/* reemissão do A1: "Não tenho acesso à máquina de origem" e o aviso de novo certificado */
+.sem-maquina{margin:8px 0 10px}
+.sem-maquina .btn{font-size:13px;padding:8px 16px}
+.sem-maquina .btn[aria-expanded="true"]{background:var(--pri-claro)}
+.sem-maquina .aviso{margin:8px 0 0!important}
+/* etapa 0: e-mail de aprovação simulado (dados fictícios) */
+/* só o e-mail na tela: sem a janela cinza (barra de cima, fundo e barra de progresso) */
+.moldura:has(#passo0:not([hidden])){background:none;box-shadow:none;overflow:visible}
+.moldura:has(#passo0:not([hidden])) :is(.moldura-barra,.progresso){display:none}
+.palco:has(#passo0:not([hidden])){background:none;padding:0;min-height:0}
+/* webmail genérico: topo, menu de pastas, lista de e-mails ou mensagem aberta */
+.passo-email{max-width:1200px;justify-content:center}
+.webmail{flex:1;display:grid;grid-template-columns:210px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:calc(100vh - 110px);min-height:480px;background:#f6f8fc;border:1px solid var(--borda);border-radius:14px;overflow:hidden;box-shadow:0 10px 40px #0000002e;font-size:14px;color:#1f1f1f;text-align:left}
+/* ocupa a tela inteira (por cima do topo da página), como um webmail aberto no navegador */
+#passo0:not([hidden]) .webmail{position:fixed;inset:0;z-index:50;height:auto;min-height:0;border:0;border-radius:0;box-shadow:none}
+body:has(#passo0:not([hidden])){overflow:hidden}
+#passo0{animation:none} /* a animação de entrada (transform) prenderia o position:fixed dentro do passo */
+.wm-topo{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 18px}
+.wm-marca{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--pri);color:#fff;font-size:17px}
+.wm-topo > b{font-size:18px;font-weight:600;color:#444;min-width:160px}
+.wm-busca{flex:1;max-width:640px;background:#e9eef6;border-radius:24px;padding:10px 18px;color:#5f6368}
+.wm-usuario{margin-left:auto;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#7e57c2;color:#fff;font-weight:600}
+.wm-lado{display:flex;flex-direction:column;gap:2px;padding:6px 10px 10px 8px}
+.wm-escrever{align-self:flex-start;margin:4px 0 12px;padding:14px 22px;border-radius:16px;background:#c2e7ff;font-weight:600;color:#001d35}
+.wm-pasta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 14px;border-radius:0 16px 16px 0;color:#444;white-space:nowrap}
+.wm-pasta.ativa{background:#d3e3fd;font-weight:700;color:#041e49}
+.wm-pasta b{font-size:12px}
+.wm-lista,.wm-msg{background:#fff;border-radius:14px 0 0 0;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.wm-lista-barra{display:flex;gap:18px;padding:10px 18px;border-bottom:1px solid #eceff1;color:#5f6368}
+.wm-lista-barra span{margin-left:auto;font-size:12px}
+.wm-item{display:grid;grid-template-columns:170px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:11px 18px;border:0;border-bottom:1px solid #eceff1;background:#f2f6fc;font:inherit;font-size:14px;color:#444;text-align:left}
+.wm-item > *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.wm-item{cursor:pointer;background:#fff}
+button.wm-item:hover{box-shadow:inset 0 -1px 0 #dadce0,0 1px 3px #3c40434d;position:relative;z-index:1}
+.wm-item.nao-lido .wm-de,.wm-item.nao-lido .wm-data{font-weight:700;color:#1f1f1f}
+.wm-item.nao-lido{animation:wm-pisca 1.6s ease-in-out 3}
+@keyframes wm-pisca{50%{background:#e6f4ee}}
+.wm-data{font-size:12px}
+.wm-dica{margin:18px;color:var(--mut);font-size:13px}
+.wm-msg-barra{display:flex;align-items:center;gap:16px;padding:8px 14px;color:#5f6368}
+.wm-icone{border:0;background:none;font-size:20px;line-height:1;cursor:pointer;border-radius:50%;width:36px;height:36px;color:#444}
+.wm-icone:hover{background:#eceff1}
+.wm-msg-assunto{margin:2px 0 6px;padding:0 24px 0 70px;font-size:21px;font-weight:400;color:#1f1f1f}
+.wm-etiqueta{display:inline-block;vertical-align:middle;margin-left:6px;padding:1px 6px;border-radius:4px;background:#ddd;font-size:12px;color:#444}
+.email-cab{display:flex;align-items:center;gap:12px;padding:6px 24px 10px 18px;font-size:12px;line-height:1.35}
+.email-corpo{flex:1;min-height:0;overflow-y:auto;padding:4px 24px 20px 70px;font-size:13px;line-height:1.5;color:#333}
+.email-corpo > *{max-width:600px}
+.email-texto p{margin:0 0 10px}
+.wm-responder{display:flex;gap:12px;padding:12px 24px 18px 70px}
+.wm-responder span{padding:8px 20px;border:1px solid #747775;border-radius:18px;color:#444;font-size:13px}
+@media (max-width:760px){.webmail{grid-template-columns:1fr}.wm-lado{display:none}.wm-msg-assunto,.email-corpo,.wm-responder{padding-left:18px}}.email-cab > div{flex:1;display:flex;flex-direction:column;min-width:0}
+.email-cab b{font-size:14px;color:var(--tx)}
+.email-avatar{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--verde);color:#fff;font-weight:700}
+.email-hora{font-size:12px;color:var(--mut)}
+.email-foto{display:block;width:100%;height:auto}
+.email-texto{padding:16px 22px 6px}
+.email-dados{margin:4px 0 6px;padding:16px 22px 16px 40px;background:var(--verde-vivo);color:#fff}
+.email-dados li{margin:2px 0}
+.email-dados mark{background:#fff;color:var(--pri);font-weight:700;padding:1px 6px;border-radius:4px;box-shadow:0 0 0 3px #ffe066}
+.email-btn{display:block;width:80%;margin:6px auto 16px;border:0;border-radius:50px;background:var(--verde-vivo);color:#fff;font:inherit;font-size:14px;font-weight:600;padding:10px;cursor:pointer}
+.email-btn:hover{background:var(--verde)}
+/* tela inicial: "?" ao lado do título e a ajuda de onde achar o código */
+.titulo-ajuda{display:flex;align-items:center;gap:8px}
+.btn-ajuda{flex:none;width:24px;height:24px;border:0;border-radius:50%;background:var(--pri-claro);color:var(--pri);font:inherit;font-size:14px;font-weight:700;line-height:1;cursor:pointer;transition:background .15s,color .15s}
+.btn-ajuda:hover{background:var(--pri);color:#fff}
+/* popup: termo inteiro à esquerda, zoom do código à direita */
+.popup-codigo{width:min(960px,calc(100vw - 40px));max-height:calc(100vh - 40px);border:0;border-radius:16px;padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.35);color:var(--pri)}
+.popup-codigo::backdrop{background:rgba(20,30,35,.6)}
+.popup-codigo[open]{animation:popup-entra .18s ease-out}
+@keyframes popup-entra{from{opacity:0;transform:translateY(8px) scale(.98)}}
+.popup-topo{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.popup-topo h2{margin:0;font-size:20px}
+.popup-fechar{border:0;background:none;font-size:28px;line-height:1;color:var(--mut);cursor:pointer;padding:0 4px}
+.popup-fechar:hover{color:var(--pri)}
+.popup-codigo > p{margin:8px 0 16px;font-size:14px;color:var(--mut)}
+.popup-corpo{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:start}
+.popup-corpo figure{margin:0}
+.popup-corpo img{display:block;width:100%;height:auto;border:1px solid var(--borda);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.popup-termo img{max-height:calc(100vh - 200px);width:auto;max-width:100%}
+.popup-corpo figcaption{font-size:13px;font-weight:700;color:var(--verde);margin:6px 0}
+.popup-zoom{align-self:center}
+.popup-dica{margin:14px 0 16px;font-size:14px;line-height:1.5}
+.popup-dica code{background:var(--pri-claro);border-radius:4px;padding:1px 6px;font-size:13px}
+@media (max-width:640px){.popup-corpo{grid-template-columns:1fr}}
+.slides-legenda .legenda-par{display:block}
+.slides-legenda .legenda-lista{margin:8px 0;padding-left:20px;text-align:left}
+.slides-legenda .legenda-lista li{margin:4px 0}
+.slides-legenda.aviso{background:var(--aviso-bg);color:var(--aviso);font-weight:400;margin-top:10px!important}
+/* cabeçalho do "Já tem o arquivo .pfx?": cara de botão (ícone, texto, ação à direita) */
+.instalar-pfx summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer;color:var(--pri);margin:-4px;padding:8px 10px;border-radius:10px;transition:background .15s}
+.instalar-pfx summary::-webkit-details-marker{display:none}
+.instalar-pfx summary:hover{background:var(--pri-claro)}
+.instalar-pfx[open] summary{margin-bottom:6px}
+.pfx-icone{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--pri-claro);font-size:18px}
+.pfx-texto{flex:1;display:flex;flex-direction:column;line-height:1.3}
+.pfx-texto b{font-size:15px}
+.pfx-texto span{font-size:13px;color:var(--mut)}
+.pfx-acao{flex:none;display:flex;align-items:center;gap:4px;background:var(--pri);color:#fff;border-radius:50px;padding:7px 14px;font-size:13px;font-weight:600;transition:background .15s}
+.instalar-pfx summary:hover .pfx-acao{background:var(--verde)}
+.pfx-seta{display:inline-block;transition:transform .2s}
+.instalar-pfx[open] .pfx-seta{transform:rotate(180deg)}
+.pfx-fechar,.instalar-pfx[open] .pfx-ver{display:none}
+.instalar-pfx[open] .pfx-fechar{display:inline}
+.instalar-pfx .gif-passos{max-height:calc(100vh - 420px)!important}
 .cena:has(#linksSenha:not([hidden]) .aviso-reemitir) > dl{display:none} /* a mensagem já diz a máquina */
 .aviso-reemitir{margin:0 0 4px;line-height:1.4}
 .titulo-slides{margin:18px 0 2px;font-size:16px;color:var(--pri)}

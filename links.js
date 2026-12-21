@@ -11,7 +11,12 @@ export const LINKS_EMISSAO = {
     birdid: "https://emissao-online.soluti.com.br/installation-guide-birdid",  // Bird ID (nuvem)
 };
 
-// REEMISSÃO DO A1 — conforme o emissor usado na 1ª emissão (histórico da AR)
+// EMISSÃO DO A1 pelo plugin, já com o usuário e a AR do cliente:
+// <link>?solicitation=<código>+<000CPF | CNPJ>&ra_url=https://<AR>.acsoluti.com.br
+// (sem o CPF/CNPJ, usa o LINKS_EMISSAO.a1)
+export const LINK_PLUGIN_A1 = "https://emissao-online.soluti.com.br/arsoluti/issue/plugin";
+
+// REEMISSÃO DO A1 —conforme o emissor usado na 1ª emissão (histórico da AR)
 export const LINKS_REEMISSAO = {
     go: "https://emissao-online.soluti.com.br/issue/plugin",          // emitido pelo plugin (go…)
     java: "https://arsoluti.acsoluti.com.br/jnlp/emissor",            // emitido pelo emissor Java

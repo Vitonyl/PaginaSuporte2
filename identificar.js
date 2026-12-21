@@ -9,7 +9,8 @@
 //         {solicitacao, arsubdomain, recaptcha_token:""}
 //         → { situacao:{id,descricao}, produto:{descricao,tipo,...}, titular:{...} }
 //         não encontrada → 400 {"message":"Solicitação não encontrada."}
-// A resposta traz dados do titular: a extensão não guarda nem mostra.
+// A resposta traz dados do titular: a extensão não guarda nada. Usa o CPF (e o CNPJ da AR,
+// no PJ) para o usuário de emissão e o nome só para preencher o e-mail de aprovação simulado.
 // ============================================================
 
 const API_AR = "https://arsoluti.acsoluti.com.br/pool/busca-urls";
@@ -39,7 +40,36 @@ export function identificar(dados) {
     const tipo = (TIPOS.find(([, re]) => re.test(texto)) || [""])[0];
     const id = Number(dados?.situacao?.id);
     const situacao = id === APROVADA ? "aprovada" : id === EMITIDA ? "emitida" : "outra";
-    return { tipo, situacao, descricaoSituacao: dados?.situacao?.descricao || "", produto, ar: dados?.ar || "" };
+    const pj = /\bPJ\b|e-?CNPJ/i.test(texto);
+    const cpf = String(dados?.cpf || "").replace(/\D/g, "");
+    return { tipo, situacao, descricaoSituacao: dados?.situacao?.descricao || "", produto, ar: dados?.ar || "", pj, cpf, nome: String(dados?.nome || "").trim() };
+}
+
+// usuário da emissão do A1: PF = código + "000" + CPF; PJ = código + CNPJ ("" se faltar o documento)
+export function usuarioEmissao(codigo, { pj, cpf, cnpj } = {}) {
+    const doc = String((pj ? cnpj : cpf) || "").replace(/\D/g, "");
+    if (doc.length !== (pj ? 14 : 11)) return "";
+    return `${codigo} ${pj ? doc : "000" + doc}`;
+}
+
+// link do plugin do A1 já com o usuário e a AR do cliente ("" se não der para montar)
+// <base>?solicitation=<código>+<000CPF | CNPJ>&ra_url=https%3A%2F%2F<AR>.acsoluti.com.br
+export function linkPluginA1(base, codigo, info) {
+    const usuario = usuarioEmissao(codigo, info);
+    if (!usuario || !/^[a-z0-9-]{2,40}$/i.test(info?.ar || "")) return "";
+    const [cod, doc] = usuario.split(" ");
+    return `${base}?solicitation=${encodeURIComponent(cod)}+${doc}&ra_url=${encodeURIComponent(`https://${info.ar}.acsoluti.com.br`)}`;
+}
+
+// CNPJ do titular na AR: campo com "cnpj" no nome (busca da AR) ou, se não houver, o texto da página de andamento
+export function extrairCnpj(item, html) {
+    for (const [k, v] of Object.entries(item || {})) {
+        const d = String(v ?? "").replace(/\D/g, "");
+        if (/cnpj/i.test(k) && d.length === 14) return d;
+    }
+    const texto = String(html || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ");
+    const m = texto.match(/CNPJ[^0-9]{0,40}(\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2})/i);
+    return m ? m[1].replace(/\D/g, "") : "";
 }
 
 // histórico da AR → última emissão: { maquina, emissor: "go"|"java"|"" }
@@ -53,6 +83,23 @@ export function extrairEmissao(html) {
     const software = (linha.match(/vers[aã]o software:\s*([^,]*)/i) || [, ""])[1];
     const emissor = /^\s*go/i.test(software) ? "go" : /java/i.test(software) ? "java" : "";
     return { maquina, emissor };
+}
+
+// página de andamento da AR → "Validade do certificado" ("08/12/2028 16:38:12"), "" se não houver
+// (00/00/0000 é como a AR mostra data vazia)
+export function extrairValidade(html) {
+    const texto = String(html).replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ");
+    const m = texto.match(/Validade do certificado\s*(\d{2}\/\d{2}\/\d{4})(?:\s+(\d{2}:\d{2}(?::\d{2})?))?/i);
+    if (!m || m[1] === "00/00/0000") return "";
+    return m[2] ? `${m[1]} ${m[2]}` : m[1];
+}
+
+// "08/12/2028 16:38:12" já passou? (sem hora: vale até o fim do dia)
+export function vencido(validade, agora = new Date()) {
+    const m = String(validade || "").match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+    if (!m) return false;
+    const [, d, mes, a, h = "23", min = "59", s = "59"] = m;
+    return new Date(+a, +mes - 1, +d, +h, +min, +s) < agora;
 }
 
 // Observações da solicitação (AR) → onde o titular consegue a senha de emissão
@@ -75,8 +122,9 @@ async function buscarNaAR(codigo) {
         const r1 = await fetch(`${base}/gridlocalizar?${new URLSearchParams({ filtros, start: 0, count: 1 })}`);
         const item = JSON.parse(await r1.text()).items?.[0];
         if (!/^\d+$/.test(item?.idCDsolicitacao || "")) return { erro: "naoachou" };
-        const html = await (await fetch(`${base}/historico/id/${item.idCDsolicitacao}`)).text();
-        return { obs: item.obs || "", html };
+        const [html, andamento] = await Promise.all(["historico", "andamento"].map(async (pag) =>
+            (await fetch(`${base}/${pag}/id/${item.idCDsolicitacao}`)).text()));
+        return { obs: item.obs || "", html, andamento, item };
     } catch {
         return { erro: "login" }; // sem login a AR devolve a página de login (não é JSON)
     }
@@ -96,8 +144,8 @@ async function abaDaAR(ar) {
     return { id: nova.id, fechar: true };
 }
 
-// Máquina, emissor e origem da senha, pela AR logada neste Chrome
-// (busca interna /certdig/gridlocalizar → /certdig/historico/id/<id>).
+// Máquina, emissor, origem da senha e validade, pela AR logada neste Chrome
+// (busca interna /certdig/gridlocalizar → /certdig/historico/id/<id> e /certdig/andamento/id/<id>).
 // erro: "login" (AR sem login neste Chrome) | "naoachou" | "falha"
 export async function dadosEmissao(codigo, ar) {
     if (!/^[a-z0-9-]{2,40}$/i.test(ar || "")) return { erro: "falha" };
@@ -106,7 +154,7 @@ export async function dadosEmissao(codigo, ar) {
         aba = await abaDaAR(ar);
         const [{ result: r }] = await chrome.scripting.executeScript({ target: { tabId: aba.id }, func: buscarNaAR, args: [codigo] });
         if (!r || r.erro) return { erro: r?.erro || "falha" };
-        return { ...extrairEmissao(r.html), senha: origemSenha(r.obs) };
+        return { ...extrairEmissao(r.html), senha: origemSenha(r.obs), validade: extrairValidade(r.andamento), cnpj: extrairCnpj(r.item, r.andamento) };
     } catch {
         return { erro: "falha" };
     } finally {
@@ -135,5 +183,5 @@ export async function consultar(codigo) {
     const json = await r2.json().catch(() => null);
     if (r2.status === 400 || r2.status === 404) throw new Error(NAO_ENCONTRADO);
     if (!r2.ok || !json?.situacao) throw new Error("A consulta está indisponível no momento. Tente de novo em instantes.");
-    return { ar, situacao: json.situacao, produto: json.produto };
+    return { ar, situacao: json.situacao, produto: json.produto, cpf: json.titular?.cpf || "", nome: json.titular?.nome || "" };
 }

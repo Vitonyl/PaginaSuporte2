@@ -20,10 +20,93 @@
     <div class="moldura-barra" aria-hidden="true"><i></i><i></i><i></i></div>
 
     <div class="palco">
+      <!-- 0: simulação do e-mail de aprovação, preenchido com os dados da solicitação buscada (passo 1 → 0 → 2) -->
+      <section class="passo passo-email" id="passo0" aria-label="E-mail de aprovação" hidden>
+        <!-- webmail genérico (sem marca): caixa de entrada → mensagem aberta -->
+        <div class="webmail" aria-label="Simulação de caixa de e-mail">
+          <header class="wm-topo">
+            <span class="wm-marca" aria-hidden="true">✉</span><b>Meu E-mail</b>
+            <div class="wm-busca" aria-hidden="true">🔍 Pesquisar e-mails</div>
+            <span class="wm-usuario" id="wmUsuario" aria-hidden="true">C</span>
+          </header>
+          <nav class="wm-lado" aria-hidden="true">
+            <span class="wm-escrever">✏ Escrever</span>
+            <span class="wm-pasta ativa">📥 Caixa de entrada <b id="wmNaoLidos">1</b></span>
+            <span class="wm-pasta">⭐ Com estrela</span>
+            <span class="wm-pasta">📤 Enviados</span>
+            <span class="wm-pasta">📝 Rascunhos</span>
+            <span class="wm-pasta">⚠ Spam</span>
+            <span class="wm-pasta">🗑 Lixeira</span>
+          </nav>
+
+          <!-- lista de e-mails -->
+          <div class="wm-lista" id="wmLista">
+            <div class="wm-lista-barra" aria-hidden="true">☐ ⟳ ⋮<span>1–3 de 3</span></div>
+            <button type="button" class="wm-item nao-lido" id="wmAbrir">
+              <span class="wm-de">Soluti</span>
+              <span class="wm-assunto"><b>Sua solicitação de Certificado Digital foi aprovada!</b> <span class="mut">– <span id="wmPrevia">Olá, Cliente!</span> Como vai? Temos uma boa notícia…</span></span>
+              <span class="wm-data">agora</span>
+            </button>
+            <div class="wm-item" aria-hidden="true">
+              <span class="wm-de">Soluti</span>
+              <span class="wm-assunto">Agendamento da videoconferência confirmado <span class="mut">– Sua validação está agendada…</span></span>
+              <span class="wm-data">ontem</span>
+            </div>
+            <div class="wm-item" aria-hidden="true">
+              <span class="wm-de">Soluti</span>
+              <span class="wm-assunto">Pedido recebido <span class="mut">– Recebemos o seu pedido de Certificado Digital…</span></span>
+              <span class="wm-data">ontem</span>
+            </div>
+            <p class="wm-dica">Clique no e-mail da <b>Soluti</b> para abrir.</p>
+          </div>
+
+          <!-- mensagem aberta -->
+          <article class="wm-msg email-sim" id="wmMsg" hidden aria-label="E-mail de aprovação">
+            <div class="wm-msg-barra">
+              <button type="button" class="wm-icone" id="wmVoltar" title="Voltar para a caixa de entrada" aria-label="Voltar para a caixa de entrada">←</button>
+              <span aria-hidden="true">🗄 🗑 ✉ ⋮</span>
+            </div>
+            <h3 class="wm-msg-assunto">Sua solicitação de Certificado Digital foi aprovada! <span class="wm-etiqueta">Caixa de entrada</span></h3>
+            <header class="email-cab">
+              <span class="email-avatar" aria-hidden="true">S</span>
+              <div>
+                <b>Soluti</b>
+                <span class="mut">para mim</span>
+              </div>
+              <span class="email-hora">agora ☆ ↩</span>
+            </header>
+          <div class="email-corpo">
+            <img class="email-foto" src="img/email-topo.jpg" width="428" height="229" alt="">
+            <div class="email-texto">
+              <p><b>Olá, <span id="emailNome">Cliente</span>! Como vai?</b></p>
+              <p>Temos uma boa notícia, a sua solicitação de Certificado Digital foi <b>aprovada</b>! Agora só falta realizar a emissão online e ele estará pronto para o uso:</p>
+            </div>
+            <ul class="email-dados">
+              <li id="emailUsuarioLinha"><b>Usuário de emissão:</b> <span id="emailUsuario"></span></li>
+              <li><b>Modelo do Certificado:</b> <span id="emailModelo"></span></li>
+              <li id="emailTitularLinha"><b>Titular:</b> <span id="emailTitular"></span></li>
+              <li id="emailValidadeLinha"><b>Validade do Certificado:</b> <span id="emailValidade"></span></li>
+              <li class="email-codigo"><b>Código da Solicitação:</b> <mark id="emailCodigo"></mark></li>
+            </ul>
+            <div class="email-texto">
+              <p>Para começar a utilizar seu Certificado Digital, basta clicar no botão abaixo, conferir os guias de instalação e prosseguir com a emissão!</p>
+              <button type="button" class="email-btn" data-ir="2">Clique aqui para realizar a emissão</button>
+              <p><b>Para quem realizou a validação de forma online:</b> utilize a senha que você criou ao realizar o agendamento da videoconferência ou durante a Emissão online.</p>
+              <p><b>Para quem realizou a validação presencialmente:</b> utilize a senha que está no seu documento reservado, entregue durante o atendimento.</p>
+              <p>Obrigado por escolher a Soluti!</p>
+            </div>
+          </div>
+            <div class="wm-responder" aria-hidden="true"><span>↩ Responder</span><span>↪ Encaminhar</span></div>
+          </article>
+        </div>
+      </section>
+
       <!-- 1: código de solicitação -->
       <section class="passo" id="passo1" aria-labelledby="balao1">
         <form class="cena alvo" id="formCodigo" novalidate>
-          <h2>Código de solicitação</h2>
+          <h2 class="titulo-ajuda">Código de solicitação
+            <button type="button" class="btn-ajuda" id="btnAjudaCodigo" aria-haspopup="dialog" aria-controls="ajudaCodigo" title="Onde encontro o código?">?</button>
+          </h2>
           <p class="mut">Você recebeu esse código por e-mail depois da validação.</p>
           <div class="linha">
             <input id="codigo" autocomplete="off" spellcheck="false" placeholder="Ex.: 11DE260113739200" maxlength="40" aria-label="Código de solicitação" required>
@@ -39,8 +122,8 @@
       <!-- 2: situação e link de emissão -->
       <section class="passo" id="passo2" aria-labelledby="balao2" hidden>
         <div class="cena" id="cenaEmissao"></div>
-        <div class="balao" id="balao2">
-          <p id="textoEmissao"></p>
+        <div class="balao" id="balao2" hidden>
+          <p id="textoEmissao" hidden></p>
           <div class="balao-botoes">
             <button type="button" class="btn-balao sec" data-ir="1">Voltar</button>
             <button type="button" class="btn-balao" id="recomecar">Outro código</button>
@@ -52,6 +135,27 @@
     <div class="progresso" aria-hidden="true"><span></span><span></span></div>
   </div>
 </main>
+
+<!-- popup do "?": onde fica o código no Termo de Titularidade (termo inteiro + zoom do canto) -->
+<dialog class="popup-codigo" id="ajudaCodigo" aria-labelledby="tituloAjudaCodigo">
+  <div class="popup-topo">
+    <h2 id="tituloAjudaCodigo">Onde encontro o código de solicitação?</h2>
+    <button type="button" class="popup-fechar" id="fecharAjudaCodigo" aria-label="Fechar">×</button>
+  </div>
+  <p>Além do e-mail, o código está no <b>Termo de Titularidade</b>, logo <b>embaixo do cabeçalho</b>, na linha <b>Código da Solicitação</b>.</p>
+  <div class="popup-corpo">
+    <figure class="popup-termo">
+      <img src="img/termo-completo.png" width="633" height="884" alt="Termo de Titularidade inteiro, com o código destacado embaixo do cabeçalho.">
+      <figcaption>Termo de Titularidade</figcaption>
+    </figure>
+    <figure class="popup-zoom">
+      <figcaption>Zoom embaixo do cabeçalho</figcaption>
+      <img src="img/termo-zoom.png" width="960" height="82" alt="Zoom embaixo do cabeçalho do termo: depois do título, na linha Código da Solicitação (exemplo: 11DE000000000000).">
+      <p class="popup-dica">Procure, logo depois do título do termo, a linha <b>Código da Solicitação</b>. O código fica no final dessa linha.<br>Exemplo: <code>11DE000000000000</code></p>
+      <button type="button" class="btn" id="okAjudaCodigo">Entendi</button>
+    </figure>
+  </div>
+</dialog>
 
 <script type="module" src="app.js"></script>
 </body>
